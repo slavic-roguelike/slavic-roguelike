@@ -69,11 +69,12 @@ def split(img, gap=2):
 if __name__ == '__main__':
     src, outdir = sys.argv[1], sys.argv[2]
     names = sys.argv[3].split(',') if len(sys.argv) > 3 else None
-    ncol = int(sys.argv[4]) if len(sys.argv) > 4 else 32
+    ncol = int(sys.argv[4]) if len(sys.argv) > 4 else 0   # 0 = без сведения палитры
     a, fg = load(src)
     s, ox, oy = fit_grid(a, fg)
     print('pixel size %.2f offset %.1f %.1f' % (s, ox, oy))
-    img = quantize(resample(a, fg, s, ox, oy), ncol)
+    img = resample(a, fg, s, ox, oy)
+    if ncol > 0: img = quantize(img, ncol)
     os.makedirs(outdir, exist_ok=True)
     parts = split(img)
     H = max(p.shape[0] for p in parts)

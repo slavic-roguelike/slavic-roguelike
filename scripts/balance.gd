@@ -54,6 +54,7 @@ const ATTACK_BUFFER := 0.15              # запоминание раннего
 const SHISHIGA_HEALTH := 30
 const SHISHIGA_SPEED := 125.0
 const SHISHIGA_RADIUS := 18.0
+const SHISHIGA_SPRITE_SCALE := 0.68       # высота ~41 px — 1,3/3 роста героя
 const SHISHIGA_DAMAGE := 10
 const SHISHIGA_LEAP_RANGE := 130.0       # с какой дистанции прыгает
 const SHISHIGA_LEAP_WINDUP := 0.45       # присед перед прыжком — время увернуться
