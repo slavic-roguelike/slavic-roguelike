@@ -1,4 +1,4 @@
-## Арена: земля, стена по краям, поиск пути и расстановка Шишиг.
+## Арена: земля, непроходимая лесная кромка, поиск пути и расстановка Шишиг.
 ## Укрытия и точки появления расставляются в arena.tscn.
 class_name Arena
 extends Node2D
@@ -36,6 +36,8 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 
 func _draw() -> void:
+	# Запас за краем карты: тряска камеры не должна открывать пустоту.
+	draw_rect(bounds().grow(Balance.SHAKE_HURT * 2.0), Color("172819"))
 	draw_rect(bounds(), Color("2f3a28"))
 	# Пятна травы, чтобы было видно движение камеры.
 	var rng := RandomNumberGenerator.new()
@@ -49,19 +51,20 @@ func _draw() -> void:
 func _build_border() -> void:
 	var size := Balance.ARENA_SIZE
 	var t := Balance.BORDER_THICKNESS
+	var top := Balance.BORDER_TOP
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var columns := ceili(size.x / t)
 	var column_width := size.x / columns
 	for i in columns:
 		var x := (i + 0.5) * column_width
-		_add_wall(Vector2(x, t), Vector2(column_width, t), rng.randf_range(36, 60))
+		_add_wall(Vector2(x, top), Vector2(column_width, top), rng.randf_range(36, 60))
 		# Нижняя стена низкая, чтобы не закрывать героя.
 		_add_wall(Vector2(x, size.y), Vector2(column_width, t), rng.randf_range(8, 18))
-	var rows := ceili((size.y - t * 2) / t)
-	var row_height := (size.y - t * 2) / rows
+	var rows := ceili((size.y - top - t) / t)
+	var row_height := (size.y - top - t) / rows
 	for i in rows:
-		var y := t + (i + 1) * row_height
+		var y := top + (i + 1) * row_height
 		_add_wall(Vector2(t * 0.5, y), Vector2(t, row_height), rng.randf_range(24, 44))
 		_add_wall(Vector2(size.x - t * 0.5, y), Vector2(t, row_height), rng.randf_range(24, 44))
 
@@ -85,7 +88,8 @@ func _build_grid() -> void:
 	var blocked: Array[Rect2] = []
 	for cover: Obstacle in _covers.get_children():
 		blocked.append(cover.footprint_rect().grow(margin))
-	var inner := bounds().grow(-Balance.BORDER_THICKNESS - margin)
+	var side := Balance.BORDER_THICKNESS
+	var inner := bounds().grow_individual(-side, -Balance.BORDER_TOP, -side, -side).grow(-margin)
 	for x in _grid.region.size.x:
 		for y in _grid.region.size.y:
 			var center := Vector2(x + 0.5, y + 0.5) * CELL

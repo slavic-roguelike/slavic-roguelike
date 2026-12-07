@@ -4,8 +4,15 @@ class_name Balance
 
 # --- Арена и камера ---
 const ARENA_SIZE := Vector2(1920, 1080)  # 2×2 экрана
-const BORDER_THICKNESS := 72.0
+const BORDER_THICKNESS := 72.0            # боковые и нижняя кромки
+const BORDER_TOP := 140.0                # шире, чтобы герой не заходил под интерфейс
 const CAMERA_FOLLOW_SPEED := 7.0         # меньше — больше задержка
+
+# --- Тряска камеры (смещение в пикселях, время в секундах) ---
+const SHAKE_HIT := 3.0                   # герой попал по врагу
+const SHAKE_HIT_TIME := 0.10
+const SHAKE_HURT := 7.0                  # герой получил урон
+const SHAKE_HURT_TIME := 0.22
 
 # --- Герой ---
 const HERO_HEALTH := 100
@@ -19,6 +26,9 @@ const DASH_CHARGES := 2
 const DASH_RECHARGE := 1.0               # на каждый заряд отдельно
 const DASH_SPEED := 720.0
 const DASH_TIME := 0.16                  # во время рывка герой неуязвим
+
+const DASH_TRAIL_STEP := 0.03            # как часто оставлять «призрак»
+const DASH_TRAIL_LIFE := 0.20            # за сколько он гаснет
 
 # --- Ближняя атака ---
 const ATTACK_DAMAGE := 12

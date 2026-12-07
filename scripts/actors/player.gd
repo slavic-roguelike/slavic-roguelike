@@ -3,6 +3,10 @@ extends CharacterBody2D
 
 signal health_changed(health: int, max_health: int)
 signal died
+## Удар героя задел хотя бы одного врага.
+signal hit_landed
+## Герой получил урон.
+signal hurt
 
 enum State { NORMAL, ATTACK, DASH, DEAD }
 
@@ -23,6 +27,7 @@ var _already_hit: Array[Node] = []
 @onready var _hitbox: Area2D = $AttackHitbox
 @onready var _hitbox_shape: CollisionShape2D = $AttackHitbox/Shape
 @onready var _slash: Node2D = $AttackHitbox/Slash
+@onready var _trail: Node2D = $DashTrail
 
 
 func _ready() -> void:
@@ -54,6 +59,7 @@ func take_damage(amount: int, from_position: Vector2) -> bool:
 	_knockback = from_position.direction_to(global_position) * Balance.HERO_KNOCKBACK
 	_visual.flash()
 	health_changed.emit(health, Balance.HERO_HEALTH)
+	hurt.emit()
 	if health == 0:
 		state = State.DEAD
 		velocity = Vector2.ZERO
@@ -137,10 +143,15 @@ func _process_attack() -> void:
 	var active := _state_time >= Balance.ATTACK_WINDUP and _state_time < active_end
 	_slash.visible = active
 	if active:
+		_slash.set_progress((_state_time - Balance.ATTACK_WINDUP) / Balance.ATTACK_ACTIVE)
+		var landed := false
 		for body in _hitbox.get_overlapping_bodies():
 			if body not in _already_hit and body.has_method(&"take_damage"):
 				_already_hit.append(body)
 				body.take_damage(Balance.ATTACK_DAMAGE, global_position)
+				landed = true
+		if landed:
+			hit_landed.emit()
 	if _state_time >= active_end + Balance.ATTACK_RECOVERY:
 		_set_state(State.NORMAL)
 
@@ -161,5 +172,6 @@ func _update_view(input: Vector2) -> void:
 	elif input != Vector2.ZERO:
 		view_state = &"move"
 	_visual.update_visual(view_state, facing)
+	_trail.emitting = state == State.DASH
 	# Мигание во время неуязвимости после урона.
 	_visual.modulate.a = 0.45 if _invulnerable > 0.0 and fmod(_invulnerable, 0.16) > 0.08 else 1.0
