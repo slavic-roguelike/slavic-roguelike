@@ -1,0 +1,47 @@
+## ВСЕ числа игры в одном месте. Меняйте здесь, остальной код читает отсюда.
+## Расстояния — в пикселях логического экрана 960×540, время — в секундах.
+class_name Balance
+
+# --- Арена и камера ---
+const ARENA_SIZE := Vector2(1920, 1080)  # 2×2 экрана
+const BORDER_THICKNESS := 72.0
+const CAMERA_FOLLOW_SPEED := 7.0         # меньше — больше задержка
+
+# --- Герой ---
+const HERO_HEALTH := 100
+const HERO_SPEED := 220.0
+const HERO_RADIUS := 14.0
+const HERO_HURT_INVULNERABILITY := 0.6   # неуязвимость после полученного урона
+const HERO_KNOCKBACK := 260.0
+
+# --- Рывок ---
+const DASH_CHARGES := 2
+const DASH_RECHARGE := 1.0               # на каждый заряд отдельно
+const DASH_SPEED := 720.0
+const DASH_TIME := 0.16                  # во время рывка герой неуязвим
+
+# --- Ближняя атака ---
+const ATTACK_DAMAGE := 12
+const ATTACK_WINDUP := 0.07
+const ATTACK_ACTIVE := 0.10
+const ATTACK_RECOVERY := 0.15
+const ATTACK_REACH := 34.0               # от центра героя до центра хитбокса
+const ATTACK_HITBOX := Vector2(48, 60)   # глубина × ширина
+const ATTACK_MOVE_FACTOR := 0.3          # скорость во время удара
+const ATTACK_BUFFER := 0.15              # запоминание раннего нажатия
+
+# --- Шишига ---
+const SHISHIGA_COUNT := 5                # не больше, чем точек SpawnPoints в arena.tscn
+const SHISHIGA_HEALTH := 30
+const SHISHIGA_SPEED := 125.0
+const SHISHIGA_RADIUS := 18.0
+const SHISHIGA_DAMAGE := 10
+const SHISHIGA_LEAP_RANGE := 130.0       # с какой дистанции прыгает
+const SHISHIGA_LEAP_WINDUP := 0.45       # присед перед прыжком — время увернуться
+const SHISHIGA_LEAP_TIME := 0.35
+const SHISHIGA_LEAP_SPEED := 430.0
+const SHISHIGA_LEAP_HEIGHT := 36.0       # только картинка
+const SHISHIGA_RECOVERY := 0.6
+const SHISHIGA_HURT_STUN := 0.25
+const SHISHIGA_KNOCKBACK := 300.0
+const SHISHIGA_SPAWN_DELAY := 0.8        # пауза в начале арены
