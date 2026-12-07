@@ -5,7 +5,7 @@ class_name Balance
 # --- Арена и камера ---
 const ARENA_SIZE := Vector2(1920, 1080)  # 2×2 экрана
 const BORDER_THICKNESS := 72.0            # боковые и нижняя кромки
-const BORDER_TOP := 140.0                # шире, чтобы герой не заходил под интерфейс
+const BORDER_TOP := 170.0                # шире, чтобы герой не заходил под интерфейс
 const CAMERA_FOLLOW_SPEED := 7.0         # меньше — больше задержка
 
 # --- Тряска камеры (смещение в пикселях, время в секундах) ---
@@ -18,6 +18,8 @@ const SHAKE_HURT_TIME := 0.22
 const HERO_HEALTH := 100
 const HERO_SPEED := 220.0
 const HERO_RADIUS := 14.0
+const HERO_SIDE_MARGIN := 16.0           # запас у боковых стен под ширину спрайта
+const HERO_SPRITE_SCALE := 1.5           # высота ~95 px; на 720p и 1080p пиксели ровные
 const HERO_HURT_INVULNERABILITY := 0.6   # неуязвимость после полученного урона
 const HERO_KNOCKBACK := 260.0
 

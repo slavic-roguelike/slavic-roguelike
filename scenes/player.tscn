@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/visuals/hero_placeholder.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/visuals/hero_sprite.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/visuals/slash_effect.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/visuals/dash_trail.gd" id="4"]
 
@@ -13,7 +13,7 @@ size = Vector2(48, 60)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 9
 motion_mode = 1
 script = ExtResource("1")
 

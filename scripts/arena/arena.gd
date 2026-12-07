@@ -7,6 +7,8 @@ signal enemies_changed(alive: int)
 
 const SHISHIGA_SCENE := preload("res://scenes/shishiga.tscn")
 const CELL := 24.0
+## Слой преград, которые останавливают только героя.
+const HERO_ONLY_LAYER := 8
 
 var enemies_alive := 0
 
@@ -20,6 +22,7 @@ var _grid := AStarGrid2D.new()
 
 func _ready() -> void:
 	_build_border()
+	_build_side_stoppers()
 	_build_grid()
 	_spawn_enemies()
 
@@ -67,6 +70,24 @@ func _build_border() -> void:
 		var y := top + (i + 1) * row_height
 		_add_wall(Vector2(t * 0.5, y), Vector2(t, row_height), rng.randf_range(24, 44))
 		_add_wall(Vector2(size.x - t * 0.5, y), Vector2(t, row_height), rng.randf_range(24, 44))
+
+
+## Спрайт героя шире его тела. Невидимые полосы у боковых стен не дают
+## кромке срезать картинку; Шишигам они не мешают.
+func _build_side_stoppers() -> void:
+	var size := Balance.ARENA_SIZE
+	var width := Balance.HERO_SIDE_MARGIN
+	for x: float in [Balance.BORDER_THICKNESS + width * 0.5,
+			size.x - Balance.BORDER_THICKNESS - width * 0.5]:
+		var body := StaticBody2D.new()
+		body.position = Vector2(x, size.y * 0.5)
+		body.collision_layer = HERO_ONLY_LAYER
+		body.collision_mask = 0
+		var shape := CollisionShape2D.new()
+		shape.shape = RectangleShape2D.new()
+		(shape.shape as RectangleShape2D).size = Vector2(width, size.y)
+		body.add_child(shape)
+		add_child(body)
 
 
 func _add_wall(at: Vector2, footprint: Vector2, height: float) -> void:
