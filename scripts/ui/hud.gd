@@ -1,4 +1,4 @@
-## Здоровье, заряды рывка, счётчик врагов и перезапуск.
+## Здоровье, заряды рывка, счётчики арены и добычи, итоги вылазки.
 extends CanvasLayer
 
 signal restart_pressed
@@ -9,27 +9,54 @@ var _player: Player
 var _health_bar: ProgressBar
 var _health_label: Label
 var _enemies_label: Label
+var _loot_label: Label
+var _banner: Label
+var _banner_tween: Tween
+var _end_shade: ColorRect
 var _end_panel: Control
 var _end_title: Label
+var _end_details: Label
+var _arena_text := ""
 var _pips: Array[ProgressBar] = []
 
 
-func setup(player: Player, enemies: int) -> void:
+func setup(player: Player) -> void:
 	_player = player
 	_build()
 	player.health_changed.connect(_on_health_changed)
 	_on_health_changed(player.health, Balance.HERO_HEALTH)
-	set_enemies(enemies)
+	set_backpack(0)
+
+
+func set_arena(number: int, total: int) -> void:
+	_arena_text = "Арена %d из %d" % [number, total]
 
 
 func set_enemies(alive: int) -> void:
-	_enemies_label.text = "Шишиг: %d" % alive
-	if alive == 0 and not _player.is_dead():
-		_show_end("Арена зачищена")
+	_enemies_label.text = "%s · Шишиг: %d" % [_arena_text, alive]
 
 
-func show_death() -> void:
-	_show_end("Вы погибли")
+func set_backpack(count: int) -> void:
+	_loot_label.text = "Добыча в рюкзаке: %d" % count
+
+
+## Короткая надпись, которая сама гаснет и не мешает играть.
+func show_banner(text: String) -> void:
+	_banner.text = text
+	_banner.modulate.a = 1.0
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_interval(2.0)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.5)
+
+
+func show_death(lost: int) -> void:
+	_show_end("Вы погибли", "Добыча из рюкзака пропала: %d" % lost)
+
+
+func show_victory(carried: int, stored: int) -> void:
+	_show_end("Вылазка закончена", "Вынесено: %d · Всего сохранено: %d" % [carried, stored])
 
 
 func _process(_delta: float) -> void:
@@ -48,8 +75,11 @@ func _on_health_changed(health: int, max_health: int) -> void:
 	_health_label.text = "%d / %d" % [health, max_health]
 
 
-func _show_end(title: String) -> void:
+func _show_end(title: String, details: String) -> void:
+	_banner.visible = false
 	_end_title.text = title
+	_end_details.text = details
+	_end_shade.visible = true
 	_end_panel.visible = true
 
 
@@ -67,6 +97,16 @@ func _build() -> void:
 		pip.step = 0.0
 		_pips.append(pip)
 	_enemies_label = _label(Vector2(16, 60), Vector2(220, 24), 16)
+	_loot_label = _label(Vector2(16, 82), Vector2(220, 24), 16)
+
+	_banner = _label(Vector2.ZERO, Vector2.ZERO, 24)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_banner.offset_left = 0
+	_banner.offset_right = 0
+	_banner.offset_top = 112
+	_banner.offset_bottom = 148
+	_banner.modulate.a = 0.0
 
 	var hint := _label(Vector2.ZERO, Vector2.ZERO, 13)
 	hint.text = "WASD — ход · J — удар · Пробел — рывок · R — заново · T — стик"
@@ -80,6 +120,13 @@ func _build() -> void:
 	restart.offset_right = -16
 	restart.offset_top = 16
 	restart.offset_bottom = 56
+
+	_end_shade = ColorRect.new()
+	_end_shade.color = Color(0, 0, 0, 0.6)
+	_end_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_end_shade.visible = false
+	add_child(_end_shade)
+	_end_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_end_panel = CenterContainer.new()
 	_end_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,8 +142,13 @@ func _build() -> void:
 	_end_title.add_theme_constant_override(&"outline_size", 8)
 	_end_title.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	column.add_child(_end_title)
-	var again := _button("Перезапустить арену")
+	_end_details = Label.new()
+	_end_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_details.add_theme_font_size_override(&"font_size", 20)
+	column.add_child(_end_details)
+	var again := _button("Новая вылазка")
 	again.custom_minimum_size = Vector2(260, 56)
+	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(again)
 
 

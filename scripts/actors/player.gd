@@ -50,6 +50,29 @@ func ready_dashes() -> int:
 	return dash_cooldowns.count(0.0)
 
 
+## Переносит героя на новую арену. Здоровье и заряды рывка сохраняются.
+func teleport(to: Vector2) -> void:
+	position = to
+	velocity = Vector2.ZERO
+	facing = Vector2.DOWN
+	_knockback = Vector2.ZERO
+	_attack_buffer = 0.0
+	_invulnerable = 0.0
+	_set_state(State.NORMAL)
+	_trail.clear()
+	_update_view(Vector2.ZERO)
+	reset_physics_interpolation()
+
+
+## Останавливает героя, когда вылазка закончена.
+func freeze() -> void:
+	velocity = Vector2.ZERO
+	_invulnerable = 0.0
+	_set_state(State.NORMAL)
+	_update_view(Vector2.ZERO)
+	set_physics_process(false)
+
+
 ## Возвращает true, если урон прошёл.
 func take_damage(amount: int, from_position: Vector2) -> bool:
 	if is_dead() or is_invulnerable():

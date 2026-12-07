@@ -91,3 +91,9 @@ position = Vector2(860, 250)
 
 [node name="Spawn6" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(960, 950)
+
+[node name="Spawn7" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(200, 480)
+
+[node name="Spawn8" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1720, 450)

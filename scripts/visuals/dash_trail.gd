@@ -9,6 +9,12 @@ var _until_next := 0.0
 @onready var _visual: ActorVisual = $"../Visual"
 
 
+func clear() -> void:
+	emitting = false
+	_ghosts.clear()
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
 	var had_ghosts := not _ghosts.is_empty()
 	for ghost in _ghosts:

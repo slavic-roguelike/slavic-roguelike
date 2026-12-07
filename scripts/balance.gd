@@ -8,6 +8,14 @@ const BORDER_THICKNESS := 72.0            # боковые и нижняя кр�
 const BORDER_TOP := 170.0                # шире, чтобы герой не заходил под интерфейс
 const CAMERA_FOLLOW_SPEED := 7.0         # меньше — больше задержка
 
+# --- Вылазка ---
+const RUN_ARENA_ENEMIES: Array[int] = [4, 6, 8]  # Шишиг на каждой арене; длина — число арен
+const EXIT_TRIGGER_Y := 110.0            # дошёл по проходу до этой высоты — следующая арена
+const LOOT_SIZE := 12.0
+const LOOT_PICKUP_RADIUS := 30.0
+const LOOT_PICKUP_DELAY := 0.35          # чтобы выпавшее успели увидеть
+const RETURN_STONE_RADIUS := 52.0
+
 # --- Тряска камеры (смещение в пикселях, время в секундах) ---
 const SHAKE_HIT := 3.0                   # герой попал по врагу
 const SHAKE_HIT_TIME := 0.10
@@ -43,7 +51,6 @@ const ATTACK_MOVE_FACTOR := 0.3          # скорость во время уд
 const ATTACK_BUFFER := 0.15              # запоминание раннего нажатия
 
 # --- Шишига ---
-const SHISHIGA_COUNT := 5                # не больше, чем точек SpawnPoints в arena.tscn
 const SHISHIGA_HEALTH := 30
 const SHISHIGA_SPEED := 125.0
 const SHISHIGA_RADIUS := 18.0
